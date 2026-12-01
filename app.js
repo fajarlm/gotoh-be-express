@@ -51,8 +51,8 @@ db.sequelize.authenticate()
             db.Post_Report?.sync(),
             db.Article?.sync(),
             db.Challenge?.sync(),
-            db.Challenge_Participant?.sync(),
         ]);
+        await db.Challenge_Participant?.sync();
         console.log("Extended feature tables verified/synced");
     } catch (e) {
         console.log("Extended tables sync error:", e.message);
