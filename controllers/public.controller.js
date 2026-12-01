@@ -36,7 +36,6 @@ module.exports = {
                 Challenge ? Challenge.count().catch(() => 0) : Promise.resolve(0),
                 Community.findAll({
                     attributes: ["id", "name", "description", "location", "cover_image", "createdAt"],
-                    include: [{ model: User, attributes: ["id"], through: { attributes: [] } }],
                     order: [["createdAt", "DESC"]],
                     limit: 8,
                 }).catch(() => []),
@@ -72,6 +71,14 @@ module.exports = {
                     : Promise.resolve([]),
             ]);
 
+            const allMembers = await Community_Members.findAll({
+                attributes: ["community_id"],
+            }).catch(() => []);
+            const memberCountMap = {};
+            allMembers.forEach((m) => {
+                memberCountMap[m.community_id] = (memberCountMap[m.community_id] || 0) + 1;
+            });
+
             const communities = rawCommunities
                 .map((c) => {
                     const j = c.toJSON();
@@ -81,7 +88,7 @@ module.exports = {
                         description: j.description,
                         location: j.location,
                         cover_image: j.cover_image,
-                        members_count: Array.isArray(j.Users) ? j.Users.length : 0,
+                        members_count: memberCountMap[j.id] || 0,
                     };
                 })
                 .sort((a, b) => b.members_count - a.members_count);

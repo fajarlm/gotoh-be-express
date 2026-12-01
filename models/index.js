@@ -58,6 +58,11 @@ const models = [
   require('./medical_checkup'),
   require('./post'),
   require('./user'),
+  require('./article'),
+  require('./challenge'),
+  require('./challenge_participant'),
+  require('./post_report'),
+  require('./workout_log'),
 ];
 
 models.forEach(modelFactory => {
