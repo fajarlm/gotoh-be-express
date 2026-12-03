@@ -54,6 +54,61 @@ db.sequelize.authenticate()
         ]);
         await db.Challenge_Participant?.sync();
         console.log("Extended feature tables verified/synced");
+
+        // Seed starter official articles & challenges once if tables are empty
+        if (db.Article && (await db.Article.count()) === 0) {
+            await db.Article.bulkCreate([
+                {
+                    title: "Panduan Membaca Tekanan Darah & Target Ideal",
+                    category: "medis",
+                    summary: "Kenali arti angka sistolik dan diastolik serta kapan perlu berkonsultasi ke tenaga medis.",
+                    content: "Tekanan darah normal umumnya berada di bawah 120/80 mmHg. Angka pertama (sistolik) menunjukkan tekanan saat jantung memompa darah, sedangkan angka kedua (diastolik) menunjukkan tekanan saat jantung beristirahat.\n\nJika hasil pengukuran berulang berada di atas 140/90 mmHg, kurangi asupan garam berlebih, jaga pola tidur, lakukan jalan kaki ringan teratur, dan konsultasikan dengan dokter.",
+                    read_time: 3,
+                    is_published: true,
+                },
+                {
+                    title: "Mulai Kebiasaan Jalan Cepat 30 Menit Setiap Hari",
+                    category: "olahraga",
+                    summary: "Aktivitas aerobik intensitas sedang yang aman untuk sendi dan efektif menjaga kesehatan jantung.",
+                    content: "Jalan cepat 30 menit per hari (sekitar 150 menit per minggu) membantu memperbaiki sensitivitas insulin, menurunkan stres, dan menjaga kebugaran kardiovaskular.\n\nTips konsistensi: mulai dengan 15 menit di minggu pertama, gunakan sepatu yang nyaman, dan catat sesi Anda di tab Kesehatan agar streak harian terjaga.",
+                    read_time: 4,
+                    is_published: true,
+                },
+                {
+                    title: "Menjaga Gula Darah Stabil Lewat Piring Seimbang",
+                    category: "nutrisi",
+                    summary: "Atur komposisi serat, protein, dan karbohidrat kompleks untuk menghindari lonjakan gula darah.",
+                    content: "Mengisi setengah piring dengan sayuran kaya serat, seperempat dengan protein tanpa lemak (ikan, telur, tempe, ayam), dan seperempat dengan karbohidrat kompleks membantu memperlambat penyerapan glukosa.\n\nHindari minuman berpemanis berlebih dan biasakan minum air putih cukup sepanjang hari.",
+                    read_time: 3,
+                    is_published: true,
+                },
+            ]);
+            console.log("Starter articles seeded");
+        }
+        if (db.Challenge && (await db.Challenge.count()) === 0) {
+            const firstUser = await db.User.findOne({ order: [["id", "ASC"]] });
+            if (firstUser) {
+                await db.Challenge.bulkCreate([
+                    {
+                        creator_id: firstUser.id,
+                        title: "7 Hari Jalan Kaki 30 Menit",
+                        description: "Bangun konsistensi gerak ringan minimal 30 menit setiap hari selama 7 hari berturut-turut.",
+                        target_days: 7,
+                        unit: "hari",
+                        start_date: new Date().toISOString().split("T")[0],
+                    },
+                    {
+                        creator_id: firstUser.id,
+                        title: "14 Hari Catat Tekanan Darah & Gula Darah",
+                        description: "Pantau kondisi vital secara berkala dan lakukan check-in harian bersama anggota lain.",
+                        target_days: 14,
+                        unit: "hari",
+                        start_date: new Date().toISOString().split("T")[0],
+                    },
+                ]);
+                console.log("Starter challenges seeded");
+            }
+        }
     } catch (e) {
         console.log("Extended tables sync error:", e.message);
     }
